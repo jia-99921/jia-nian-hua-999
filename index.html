@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>动态投票系统 - 专业版</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.1);
+            margin: 0 auto;
+            overflow: hidden;
+            padding: 24px 28px;
+        }
+        h2 {
+            margin-top: 0;
+            color: #1e293b;
+            border-left: 5px solid #3b82f6;
+            padding-left: 16px;
+        }
+        h3 {
+            color: #334155;
+            margin: 16px 0 12px 0;
+            font-size: 1.2rem;
+        }
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            padding: 8px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #64748b;
+            transition: 0.2s;
+        }
+        .tab-btn.active {
+            color: #3b82f6;
+            border-bottom: 3px solid #3b82f6;
+        }
+        .panel {
+            display: none;
+        }
+        .panel.active-panel {
+            display: block;
+        }
+        .input-group {
+            margin-bottom: 18px;
+        }
+        label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 8px;
+            color: #334155;
+        }
+        input, select, button {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 40px;
+            border: 1px solid #cbd5e1;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+        button {
+            background: #3b82f6;
+            color: white;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        button:active {
+            transform: scale(0.97);
+        }
+        button.danger {
+            background: #ef4444;
+        }
+        button.secondary {
+            background: #64748b;
+        }
+        button.success {
+            background: #10b981;
+        }
+        .vote-option {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border: 1px solid #e2e8f0;
+        }
+        .option-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .check-box {
+            width: 32px;
+            height: 32px;
+            border: 2px solid #3b82f6;
+            border-radius: 8px;
+            background: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #3b82f6;
+            transition: 0.1s;
+        }
+        .check-box.checked {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+        .option-name {
+            font-weight: bold;
+            flex: 2;
+            font-size: 1.1rem;
+        }
+        .vote-count-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            border-radius: 40px;
+            padding: 4px 8px;
+            border: 1px solid #cbd5e1;
+        }
+        .vote-count-control button {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #1e293b;
+            font-size: 1.4rem;
+            margin: 0;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .vote-count-control span {
+            min-width: 40px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .info-text {
+            background: #eef2ff;
+            padding: 12px;
+            border-radius: 24px;
+            margin: 16px 0;
+            color: #1e40af;
+        }
+        .rank-item {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 10px 0;
+        }
+        .qr-placeholder {
+            background: #f1f5f9;
+            text-align: center;
+            padding: 12px;
+            border-radius: 20px;
+            margin: 12px 0;
+            word-break: break-all;
+        }
+        .user-list {
+            max-height: 250px;
+            overflow-y: auto;
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 8px 12px;
+        }
+        .abstain-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: #fef3c7;
+            padding: 12px;
+            border-radius: 20px;
+            margin: 12px 0;
+        }
+        .abstain-control input {
+            width: 100px;
+            margin: 0;
+        }
+        hr {
+            margin: 20px 0;
+            border: none;
+            border-top: 2px solid #e2e8f0;
+        }
+        .refresh-hint {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 12px;
+        }
+        .url-copy-area {
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            word-break: break-all;
+            margin-top: 8px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .url-copy-area input {
+            flex: 1;
+            font-size: 0.7rem;
+            padding: 6px 8px;
+        }
+        .url-copy-area button {
+            width: auto;
+            margin: 0;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+        @media (max-width: 600px) {
+            .container {
+                padding: 16px;
+            }
+            .option-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs2-fix@0.0.1/qrcode.min.js"></script>
+</head>
+<body>
+<div class="container" id="app">
+    <div class="tabs">
+        <button class="tab-btn" data-tab="user">👤 普通用户</button>
+        <button class="tab-btn" data-tab="admin">🔧 管理员</button>
+    </div>
+
+    <!-- 普通用户面板 -->
+    <div id="userPanel" class="panel">
+        <div id="userLoginView">
+            <h2>用户登录 / 身份确认</h2>
+            <div class="input-group">
+                <label>您的名字 (可选，不填则为匿名用户，不可重复)</label>
+                <input type="text" id="userName" placeholder="例如: 张三 / 留空则为匿名用户" autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>是否匿名投票 (投票记录中隐藏真实姓名)</label>
+                <select id="anonymousSelect">
+                    <option value="false">不匿名 (显示名字)</option>
+                    <option value="true">匿名投票</option>
+                </select>
+            </div>
+            <button id="confirmIdentityBtn">✅ 确认身份并登录</button>
+            <div id="loginMsg" class="info-text" style="display:none;"></div>
+        </div>
+
+        <div id="userVoteView" style="display:none;">
+            <h2>📊 投票界面 <span id="voteStatusBadge" style="font-size:0.85rem;"></span></h2>
+            <div id="voteOptionsContainer"></div>
+            <div id="abstainSection" style="display: none;">
+                <div class="abstain-control">
+                    <span>🗳️ 弃票数量：</span>
+                    <input type="number" id="abstainCountInput" min="0" value="0" step="1">
+                    <button id="confirmAbstainBtn" class="secondary" style="width: auto; padding: 8px 20px;">确认弃票</button>
+                </div>
+                <div id="abstainInfo"></div>
+            </div>
+            <button id="submitVoteBtn" style="background:#10b981;">✅ 确认投票</button>
+            <div id="voteMessage"></div>
+            <div class="refresh-hint">↓ 下拉刷新可查看最新状态</div>
+        </div>
+        
+        <!-- 已投票后显示实时排名 -->
+        <div id="votedResultView" style="display:none;">
+            <h2>📈 投票结果实时排名</h2>
+            <div id="userRankingContainer"></div>
+            <div class="refresh-hint">下拉刷新更新排名</div>
+        </div>
+    </div>
+
+    <!-- 管理员面板 -->
+    <div id="adminPanel" class="panel">
+        <h2>⚙️ 管理员控制台</h2>
+        <div class="input-group">
+            <label>管理员密码 (默认12345678)</label>
+            <input type="password" id="adminPwd" placeholder="输入管理员密码">
+            <button id="adminLoginBtn">登录管理界面</button>
+        </div>
+        <div id="adminContent" style="display:none; margin-top:20px;">
+            <!-- 基础设置 - 所有输入框默认空白 -->
+            <h3>📐 投票全局设置</h3>
+            <div class="input-group">
+                <label>每人可用票数 (固定票池)</label>
+                <input type="number" id="maxVotesPerUser" placeholder="例如: 3" value="">
+            </div>
+            <div class="input-group">
+                <label>是否允许投给同一个选项 (允许多次投同一项)</label>
+                <select id="allowDuplicate">
+                    <option value="">-- 请选择 --</option>
+                    <option value="true">允许 (可重复投同一选项)</option>
+                    <option value="false">不允许 (每个选项最多投1票)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>普通用户是否可以弃票</label>
+                <select id="allowAbstain">
+                    <option value="">-- 请选择 --</option>
+                    <option value="true">允许弃票</option>
+                    <option value="false">不允许弃票</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>弃票最大数量 (仅当允许弃票时生效)</label>
+                <input type="number" id="maxAbstainCount" placeholder="例如: 3" value="">
+            </div>
+            <div class="input-group">
+                <label>设置投票总人数上限 (限制参与人数)</label>
+                <input type="number" id="maxParticipants" placeholder="例如: 50" value="">
+            </div>
+            <hr>
+            <h3>📌 投票选项管理 (管理员可动态添加)</h3>
+            <div id="adminOptionsList"></div>
+            <div class="input-group" style="display: flex; gap: 8px;">
+                <input type="text" id="newOptionName" placeholder="新选项名称" style="flex:2">
+                <button id="addOptionBtn" style="flex:1">➕ 添加选项</button>
+            </div>
+            <hr>
+            <h3>⏯️ 投票控制</h3>
+            <button id="startVoteBtn" class="success" style="background:#16a34a;">▶️ 开启投票</button>
+            <button id="stopVoteBtn" class="danger">⏹️ 截止投票</button>
+            <button id="resetAllDataBtn" class="danger" style="background:#dc2626;">🔄 重置全部数据</button>
+            <hr>
+            <h3>📈 实时排名 & 参与详情</h3>
+            <div id="rankPreview"></div>
+            <button id="showVotersDetailBtn" style="background:#3b82f6;">📋 查看详细参与名单</button>
+            <div id="votersDetail" style="margin-top:12px;"></div>
+            <hr>
+            <h3>🔐 修改管理员密码</h3>
+            <div class="input-group"><input type="password" id="newPwd1" placeholder="新密码"></div>
+            <div class="input-group"><input type="password" id="newPwd2" placeholder="确认新密码"></div>
+            <button id="changePwdBtn">修改密码</button>
+            <hr>
+            <h3>📱 投票二维码 (手机扫码进入投票系统)</h3>
+            <div id="qrcode" style="display:flex; justify-content:center; margin:10px 0;"></div>
+            <div class="qr-placeholder" id="qrUrlDisplay">生成中...</div>
+            <div class="url-copy-area">
+                <input type="text" id="shareUrlInput" readonly value="">
+                <button id="copyUrlBtn">📋 复制链接</button>
+            </div>
+            <div class="info-text" style="font-size:0.8rem; margin-top:8px;">
+                💡 提示：如果二维码无法扫描，请将上方链接复制到手机浏览器中打开。需要将本页面部署到服务器或使用局域网IP访问才能让其他设备扫码进入。
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- 全局数据 ----------
+    let appData = {
+        adminPassword: "12345678",
+        voteActive: false,
+        maxVotesPerUser: null,
+        allowDuplicate: null,
+        allowAbstain: null,
+        maxAbstainCount: null,
+        maxParticipants: null,
+        voteOptions: [],
+        users: {}
+    };
+
+    let currentUserToken = null;
+    let currentUserInfo = null;
+    let isAdminLogged = false;
+
+    // 持久化
+    function persistData() {
+        localStorage.setItem("dynamic_vote_app_v2", JSON.stringify(appData));
+    }
+
+    function loadData() {
+        const raw = localStorage.getItem("dynamic_vote_app_v2");
+        if(raw) {
+            try{
+                const saved = JSON.parse(raw);
+                Object.assign(appData, saved);
+                if(!appData.voteOptions) appData.voteOptions = [];
+                if(!appData.users) appData.users = {};
+            }catch(e){}
+        } else {
+            appData.voteOptions = [];
+            appData.users = {};
+        }
+        persistData();
+    }
+
+    // 获取可访问的完整URL（用于二维码）
+    function getShareableUrl() {
+        let url = window.location.href;
+        // 移除hash部分（如果有）
+        url = url.split('#')[0];
+        // 如果是file协议，给出提示
+        if (url.startsWith('file://')) {
+            return null;
+        }
+        return url;
+    }
+
+    // 生成二维码（修复版）
+    function generateQRCode() {
+        const qrcodeDiv = document.getElementById("qrcode");
+        const urlInput = document.getElementById("shareUrlInput");
+        const urlDisplay = document.getElementById("qrUrlDisplay");
+        
+        let shareUrl = getShareableUrl();
+        
+        if (!shareUrl) {
+            // 如果是本地文件，显示提示
+            qrcodeDiv.innerHTML = '<div class="info-text" style="background:#fee2e2; color:#991b1b;">⚠️ 当前是本地文件，无法生成有效二维码。请将本页面部署到Web服务器上，或使用"复制链接"功能手动分享。</div>';
+            urlDisplay.innerHTML = '⚠️ 当前为本地文件，二维码无效。请部署到服务器后使用。';
+            urlInput.value = '请将本文件部署到HTTP服务器上使用';
+            return;
+        }
+        
+        // 清空之前的二维码
+        qrcodeDiv.innerHTML = "";
+        urlDisplay.innerHTML = `扫码访问: ${shareUrl}`;
+        urlInput.value = shareUrl;
+        
+        try {
+            // 使用QRCode库生成
+            new QRCode(qrcodeDiv, {
+                text: shareUrl,
+                width: 160,
+                height: 160,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        } catch(e) {
+            console.error("二维码生成失败", e);
+            qrcodeDiv.innerHTML = '<div class="info-text">二维码生成失败，请使用下方链接访问</div>';
+        }
+    }
+
+    // 重置所有数据
+    function resetAllVoteData() {
+        appData.voteActive = false;
+        appData.users = {};
+        appData.maxVotesPerUser = null;
+        appData.allowDuplicate = null;
+        appData.allowAbstain = null;
+        appData.maxAbstainCount = null;
+        appData.maxParticipants = null;
+        appData.voteOptions = [];
+        localStorage.removeItem("current_voter_token_v2");
+        currentUserToken = null;
+        currentUserInfo = null;
+        persistData();
+        alert("已重置全部投票数据、用户记录和所有配置，管理员需重新设置参数和选项");
+        if(isAdminLogged) {
+            renderAdminPanel();
+            clearAdminInputs();
+        }
+        showUserLogout();
+    }
+
+    function clearAdminInputs() {
+        document.getElementById("maxVotesPerUser").value = "";
+        document.getElementById("allowDuplicate").value = "";
+        document.getElementById("allowAbstain").value = "";
+        document.getElementById("maxAbstainCount").value = "";
+        document.getElementById("maxParticipants").value = "";
+    }
+
+    // 注册用户 (唯一姓名)
+    function registerUser(name, anonymousFlag) {
+        // 检查配置是否完整
+        if(!appData.maxVotesPerUser || appData.allowDuplicate === null || appData.voteOptions.length === 0) {
+            throw new Error("管理员尚未完成投票配置（请设置票数、规则和投票选项）");
+        }
+        if(appData.maxParticipants && Object.keys(appData.users).length >= appData.maxParticipants) {
+            throw new Error("参与人数已达管理员设置上限");
+        }
+        let finalName = name.trim();
+        let isAnonymous = anonymousFlag === "true";
+        if(finalName === "") {
+            let anonCount = Object.values(appData.users).filter(u => u.name && u.name.startsWith("匿名用户")).length + 1;
+            finalName = `匿名用户${anonCount}`;
+            isAnonymous = true;
+        } else {
+            const conflict = Object.values(appData.users).some(u => u.name === finalName);
+            if(conflict) throw new Error("用户名已存在, 请更换或留空匿名");
+        }
+        const token = "user_" + Date.now() + "_" + Math.random().toString(36);
+        const newUser = {
+            name: finalName,
+            anonymous: isAnonymous,
+            votesGiven: {},
+            abstainCount: 0,
+            hasVoted: false,
+            token: token
+        };
+        appData.users[token] = newUser;
+        persistData();
+        return { token, user: newUser };
+    }
+
+    function getUserByToken(token) {
+        return appData.users[token] || null;
+    }
+
+    function submitVote(selections) {
+        if(!currentUserToken) return "未登录";
+        const user = getUserByToken(currentUserToken);
+        if(!user) return "用户失效";
+        if(user.hasVoted) return "您已经投过票";
+        if(!appData.voteActive) return "投票尚未开启或已截止";
+        let totalUsed = 0;
+        for(let optId in selections) totalUsed += selections[optId];
+        if(totalUsed > appData.maxVotesPerUser) return `您最多只能投 ${appData.maxVotesPerUser} 票，当前已选 ${totalUsed} 票`;
+        if(appData.allowDuplicate === false) {
+            for(let optId in selections) if(selections[optId] > 1) return `不允许重复投同一选项`;
+        }
+        user.votesGiven = selections;
+        user.hasVoted = true;
+        persistData();
+        return "success";
+    }
+
+    function abstainVote(abstainNum) {
+        if(!currentUserToken) return "未登录";
+        const user = getUserByToken(currentUserToken);
+        if(!user) return "用户失效";
+        if(user.hasVoted) return "您已经投过票，不能弃票";
+        if(!appData.allowAbstain) return "管理员不允许弃票";
+        if(abstainNum <= 0) return "弃票数量必须大于0";
+        if(user.abstainCount + abstainNum > appData.maxAbstainCount) {
+            return `您最多可弃票 ${appData.maxAbstainCount} 次，本次弃票${abstainNum}后超出限制`;
+        }
+        user.abstainCount += abstainNum;
+        user.hasVoted = true;
+        persistData();
+        return `弃票成功，已使用 ${user.abstainCount}/${appData.maxAbstainCount} 弃票次数`;
+    }
+
+    function getRanking() {
+        let voteCountMap = {};
+        appData.voteOptions.forEach(opt => { voteCountMap[opt.id] = 0; });
+        for(let token in appData.users) {
+            const u = appData.users[token];
+            if(u.hasVoted && u.votesGiven) {
+                for(let optId in u.votesGiven) {
+                    voteCountMap[optId] = (voteCountMap[optId] || 0) + u.votesGiven[optId];
+                }
+            }
+        }
+        let ranking = appData.voteOptions.map(opt => ({ name: opt.name, count: voteCountMap[opt.id] || 0 }));
+        ranking.sort((a,b)=>b.count - a.count);
+        return ranking;
+    }
+
+    function renderAdminPanel() {
+        if(appData.maxVotesPerUser) document.getElementById("maxVotesPerUser").value = appData.maxVotesPerUser;
+        else document.getElementById("maxVotesPerUser").value = "";
+        if(appData.allowDuplicate !== null) document.getElementById("allowDuplicate").value = appData.allowDuplicate ? "true" : "false";
+        else document.getElementById("allowDuplicate").value = "";
+        if(appData.allowAbstain !== null) document.getElementById("allowAbstain").value = appData.allowAbstain ? "true" : "false";
+        else document.getElementById("allowAbstain").value = "";
+        if(appData.maxAbstainCount) document.getElementById("maxAbstainCount").value = appData.maxAbstainCount;
+        else document.getElementById("maxAbstainCount").value = "";
+        if(appData.maxParticipants) document.getElementById("maxParticipants").value = appData.maxParticipants;
+        else document.getElementById("maxParticipants").value = "";
+        
+        const container = document.getElementById("adminOptionsList");
+        container.innerHTML = "";
+        if(appData.voteOptions.length === 0) {
+            container.innerHTML = '<div class="info-text">暂无投票选项，请点击下方添加</div>';
+        } else {
+            appData.voteOptions.forEach((opt) => {
+                const div = document.createElement("div");
+                div.style.display="flex"; div.style.gap="8px"; div.style.marginBottom="8px"; div.style.alignItems="center";
+                div.innerHTML = `<span style="flex:1; background:#f1f5f9; padding:8px 12px; border-radius:40px;">${escapeHtml(opt.name)}</span><button class="delOptBtn" data-id="${opt.id}" style="width:auto; padding:6px 16px;">删除</button>`;
+                container.appendChild(div);
+            });
+            document.querySelectorAll(".delOptBtn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const id = btn.getAttribute("data-id");
+                    appData.voteOptions = appData.voteOptions.filter(o => o.id !== id);
+                    persistData();
+                    renderAdminPanel();
+                });
+            });
+        }
+        
+        const ranking = getRanking();
+        let rankHtml = `<h4>当前实时排名 (总参与: ${Object.values(appData.users).filter(u=>u.hasVoted).length}/${Object.keys(appData.users).length})</h4>`;
+        if(ranking.length) ranking.forEach((r,idx)=> { rankHtml += `<div class="rank-item"><span>${idx+1}. ${escapeHtml(r.name)}</span><span>${r.count} 票</span></div>`; });
+        else rankHtml += "<div>暂无投票数据</div>";
+        document.getElementById("rankPreview").innerHTML = rankHtml;
+        
+        // 生成二维码（使用修复后的函数）
+        generateQRCode();
+    }
+    
+    function escapeHtml(str) { 
+        if(!str) return '';
+        return str.replace(/[&<>]/g, function(m){
+            if(m==='&') return '&amp;'; 
+            if(m==='<') return '&lt;'; 
+            if(m==='>') return '&gt;'; 
+            return m;
+        });
+    }
+    
+    function renderUserVoteInterface() {
+        const container = document.getElementById("voteOptionsContainer");
+        if(!appData.voteActive) {
+            document.getElementById("voteStatusBadge").innerHTML = "⛔ 投票未开启";
+            container.innerHTML = '<div class="info-text">投票尚未开始，请下拉刷新或等待管理员开启投票。</div>';
+            document.getElementById("submitVoteBtn").style.display = "none";
+            document.getElementById("abstainSection").style.display = "none";
+            return;
+        }
+        document.getElementById("voteStatusBadge").innerHTML = "✅ 投票进行中";
+        document.getElementById("submitVoteBtn").style.display = "block";
+        if(appData.allowAbstain) document.getElementById("abstainSection").style.display = "block";
+        else document.getElementById("abstainSection").style.display = "none";
+        
+        container.innerHTML = "";
+        let selections = {};
+        appData.voteOptions.forEach(opt => {
+            const div = document.createElement("div");
+            div.className = "vote-option";
+            div.innerHTML = `
+                <div class="option-header">
+                    <div class="check-box" data-optid="${opt.id}">✓</div>
+                    <div class="option-name">${escapeHtml(opt.name)}</div>
+                    <div class="vote-count-control">
+                        <button class="minus-btn" data-optid="${opt.id}">-</button>
+                        <span class="vote-count" id="count-${opt.id}">0</span>
+                        <button class="plus-btn" data-optid="${opt.id}">+</button>
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+            selections[opt.id] = 0;
+        });
+        
+        document.querySelectorAll(".check-box").forEach(box => {
+            const optid = box.getAttribute("data-optid");
+            box.addEventListener("click", () => {
+                let cur = selections[optid] || 0;
+                let total = Object.values(selections).reduce((a,b)=>a+b,0);
+                if(cur === 0) {
+                    if(total + 1 > appData.maxVotesPerUser) { alert(`每人最多${appData.maxVotesPerUser}票`); return; }
+                    selections[optid] = 1;
+                    box.classList.add("checked");
+                } else {
+                    selections[optid] = 0;
+                    box.classList.remove("checked");
+                }
+                document.getElementById(`count-${optid}`).innerText = selections[optid];
+            });
+        });
+        document.querySelectorAll(".plus-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const optid = btn.getAttribute("data-optid");
+                let cur = selections[optid] || 0;
+                let total = Object.values(selections).reduce((a,b)=>a+b,0);
+                if(total+1 > appData.maxVotesPerUser) { alert(`票数已达上限${appData.maxVotesPerUser}`); return; }
+                if(appData.allowDuplicate === false && cur >= 1) { alert("不允许重复投同一选项"); return; }
+                selections[optid] = cur+1;
+                document.getElementById(`count-${optid}`).innerText = selections[optid];
+                if(selections[optid]>0) document.querySelector(`.check-box[data-optid="${optid}"]`).classList.add("checked");
+            });
+        });
+        document.querySelectorAll(".minus-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const optid = btn.getAttribute("data-optid");
+                let cur = selections[optid] || 0;
+                if(cur>0) selections[optid] = cur-1;
+                document.getElementById(`count-${optid}`).innerText = selections[optid];
+                if(selections[optid]===0) document.querySelector(`.check-box[data-optid="${optid}"]`).classList.remove("checked");
+            });
+        });
+        window.tempSelections = selections;
+        
+        document.getElementById("confirmAbstainBtn").onclick = () => {
+            let num = parseInt(document.getElementById("abstainCountInput").value);
+            if(isNaN(num)) num = 0;
+            const msg = abstainVote(num);
+            alert(msg);
+            if(msg.includes("成功")) location.reload();
+        };
+        
+        document.getElementById("submitVoteBtn").onclick = () => {
+            if(confirm("是否确定投票？提交后不可更改")) {
+                const res = submitVote(window.tempSelections);
+                alert(res);
+                if(res === "success") location.reload();
+            }
+        };
+    }
+    
+    function showVotedRanking() {
+        const ranking = getRanking();
+        let html = `<div class="info-text">您已完成投票，实时排名如下：</div>`;
+        ranking.forEach((r,idx) => { html += `<div class="rank-item"><span>${idx+1}. ${escapeHtml(r.name)}</span><span>${r.count} 票</span></div>`; });
+        html += `<div>总参与人数: ${Object.values(appData.users).filter(u=>u.hasVoted).length} / ${Object.keys(appData.users).length}</div>`;
+        document.getElementById("userRankingContainer").innerHTML = html;
+    }
+    
+    function userLogin(name, anonymousVal) {
+        try{
+            const {token, user} = registerUser(name, anonymousVal);
+            currentUserToken = token;
+            currentUserInfo = user;
+            localStorage.setItem("current_voter_token_v2", token);
+            document.getElementById("userLoginView").style.display = "none";
+            if(user.hasVoted) {
+                document.getElementById("userVoteView").style.display = "none";
+                document.getElementById("votedResultView").style.display = "block";
+                showVotedRanking();
+            } else {
+                document.getElementById("userVoteView").style.display = "block";
+                document.getElementById("votedResultView").style.display = "none";
+                renderUserVoteInterface();
+            }
+        }catch(err){
+            alert("登录失败: " + err.message);
+        }
+    }
+    
+    function showUserLogout() {
+        localStorage.removeItem("current_voter_token_v2");
+        currentUserToken = null;
+        document.getElementById("userLoginView").style.display = "block";
+        document.getElementById("userVoteView").style.display = "none";
+        document.getElementById("votedResultView").style.display = "none";
+    }
+    
+    function initUserSession() {
+        const savedToken = localStorage.getItem("current_voter_token_v2");
+        if(savedToken && appData.users[savedToken]) {
+            currentUserToken = savedToken;
+            currentUserInfo = appData.users[savedToken];
+            document.getElementById("userLoginView").style.display = "none";
+            if(currentUserInfo.hasVoted) {
+                document.getElementById("userVoteView").style.display = "none";
+                document.getElementById("votedResultView").style.display = "block";
+                showVotedRanking();
+            } else {
+                document.getElementById("userVoteView").style.display = "block";
+                document.getElementById("votedResultView").style.display = "none";
+                renderUserVoteInterface();
+            }
+        } else {
+            showUserLogout();
+        }
+    }
+    
+    function saveAdminSettings() {
+        let maxVotes = document.getElementById("maxVotesPerUser").value;
+        if(maxVotes !== "") appData.maxVotesPerUser = parseInt(maxVotes);
+        let dup = document.getElementById("allowDuplicate").value;
+        if(dup !== "") appData.allowDuplicate = dup === "true";
+        let abstain = document.getElementById("allowAbstain").value;
+        if(abstain !== "") appData.allowAbstain = abstain === "true";
+        let maxAbst = document.getElementById("maxAbstainCount").value;
+        if(maxAbst !== "") appData.maxAbstainCount = parseInt(maxAbst);
+        let maxPart = document.getElementById("maxParticipants").value;
+        if(maxPart !== "") appData.maxParticipants = parseInt(maxPart);
+        persistData();
+    }
+    
+    // 复制链接功能
+    function copyShareUrl() {
+        const urlInput = document.getElementById("shareUrlInput");
+        if(urlInput.value && urlInput.value !== '请将本文件部署到HTTP服务器上使用') {
+            urlInput.select();
+            document.execCommand("copy");
+            alert("链接已复制，可分享给他人");
+        } else {
+            alert("当前为本地文件，无法生成有效链接。请将页面部署到Web服务器上。");
+        }
+    }
+    
+    // 事件绑定
+    window.onload = () => {
+        loadData();
+        initUserSession();
+        
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+            btn.onclick = () => {
+                const tab = btn.getAttribute("data-tab");
+                document.querySelectorAll(".panel").forEach(p => p.classList.remove("active-panel"));
+                if(tab === "user") document.getElementById("userPanel").classList.add("active-panel");
+                else document.getElementById("adminPanel").classList.add("active-panel");
+            };
+        });
+        document.getElementById("userPanel").classList.add("active-panel");
+        document.getElementById("confirmIdentityBtn").onclick = () => {
+            const name = document.getElementById("userName").value;
+            const anon = document.getElementById("anonymousSelect").value;
+            userLogin(name, anon);
+        };
+        
+        document.getElementById("adminLoginBtn").onclick = () => {
+            const pwd = document.getElementById("adminPwd").value;
+            if(pwd === appData.adminPassword) {
+                isAdminLogged = true;
+                document.getElementById("adminContent").style.display = "block";
+                renderAdminPanel();
+            } else alert("密码错误");
+        };
+        
+        document.getElementById("startVoteBtn").onclick = () => { appData.voteActive=true; persistData(); if(isAdminLogged) renderAdminPanel(); alert("投票已开启"); };
+        document.getElementById("stopVoteBtn").onclick = () => { appData.voteActive=false; persistData(); alert("投票截止"); };
+        document.getElementById("resetAllDataBtn").onclick = () => { if(confirm("重置所有数据？将清空所有用户和投票记录，管理员需重新配置")) resetAllVoteData(); };
+        document.getElementById("addOptionBtn").onclick = () => {
+            const newName = document.getElementById("newOptionName").value.trim();
+            if(newName) {
+                appData.voteOptions.push({id:"opt_"+Date.now(), name:newName});
+                persistData();
+                if(isAdminLogged) renderAdminPanel();
+                document.getElementById("newOptionName").value = "";
+            } else alert("请输入选项名称");
+        };
+        document.getElementById("changePwdBtn").onclick = () => {
+            const p1 = document.getElementById("newPwd1").value;
+            const p2 = document.getElementById("newPwd2").value;
+            if(p1 && p1===p2) { appData.adminPassword = p1; persistData(); alert("密码修改成功"); }
+            else alert("密码不一致或为空");
+        };
+        document.getElementById("showVotersDetailBtn").onclick = () => {
+            let html = "<div class='user-list'>";
+            for(let t in appData.users){
+                const u = appData.users[t];
+                let displayName = u.anonymous ? "🔒 匿名用户" : escapeHtml(u.name);
+                html += `<div>${displayName} ${u.hasVoted? '✓已投':'⭕未投'}</div>`;
+            }
+            html += "</div>";
+            document.getElementById("votersDetail").innerHTML = html;
+        };
+        
+        document.getElementById("copyUrlBtn").onclick = copyShareUrl;
+        
+        const configInputs = ["maxVotesPerUser", "allowDuplicate", "allowAbstain", "maxAbstainCount", "maxParticipants"];
+        configInputs.forEach(id => {
+            document.getElementById(id).addEventListener("change", () => saveAdminSettings());
+        });
+        
+        // 下拉刷新
+        let startY = 0;
+        window.addEventListener('touchstart', e => { startY = e.touches[0].pageY; });
+        window.addEventListener('touchend', e => {
+            let endY = e.changedTouches[0].pageY;
+            if(endY - startY > 80) location.reload();
+        });
+    };
+</script>
+</body>
+</html>
